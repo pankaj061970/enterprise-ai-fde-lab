@@ -1,0 +1,198 @@
+# Week 1: Python OOP & Error Handling Revision Notes
+
+## Part 1: Object-Oriented Programming (`alert_router.py`)
+
+### 1. `@dataclass` (Clean Data Models)
+- **Mental Model:** Like `[PSCustomObject]` in PowerShell—bundles fields (`sender`, `subject`, `risk_score`) into one clean packet.
+- **When to use:** Whenever a class mostly holds data rather than heavy logic.
+- **Key Syntax:**
+  ```python
+  @dataclass
+  class EmailAlert:
+      sender: str
+      subject: str
+      risk_score: int
+  ```
+
+### 2. `ABC` & `@abstractmethod` (Strict Compliance Rules)
+- **Mental Model:** Security compliance checklist—forces every connector to build required methods before running.
+- **When to use:** Building plug-and-play client integrations (Proofpoint, Defender, ServiceNow).
+- **Key Syntax:**
+  ```python
+  class AlertAction(ABC):
+      @abstractmethod
+      def execute(self, alert: EmailAlert):
+          pass
+  ```
+
+### 3. Polymorphism (Same Button Name, Different Action)
+- **Mental Model:** Both `QuarantineAction` and `LogOnlyAction` use `.execute(alert)`, so the engine triggers either one the exact same way.
+- **When to use:** Swapping between different client tools without changing your main routing logic.
+
+### 4. Composition ("Has-A" Architecture)
+- **Mental Model:** Your Splendor bike *has an* engine and headlight—plug tools into `__init__` instead of using Inheritance.
+- **When to use:** Building routers and AI Agents (LangChain tools) so tools can be upgraded easily.
+- **Key Syntax:**
+  ```python
+  class SecurityEngine:
+      def __init__(self, high_risk_tool: AlertAction, low_risk_tool: AlertAction):
+          self.high_risk_tool = high_risk_tool
+          self.low_risk_tool = low_risk_tool
+  ```
+
+## Part 2: Error Handling (`log_parser.py`)
+
+### 1. `try / except / else / finally`
+- **Mental Model:** Like `Try / Catch / Finally` in PowerShell—quarantines one corrupted log line so the rest of the batch keeps running.
+- **When to use:** Parsing messy client logs, CSVs, or external API responses where bad data is guaranteed.
+- **Key Syntax:**
+  - `try:` risky code (`int(parts[2])`)
+  - `except ValueError:` catch specific error only
+  - `else:` runs only if zero errors occurred
+  - `finally:` always runs at the end (cleanup/counters)
+
+
+## Part 3: File Streaming & Generators (`log_streamer.py`)
+
+### 1. Context Managers (`with open(...)`)
+- **Mental Model:** Automatic door closer—opens a log file safely and guarantees it closes even if an error crashes the loop.
+- **When to use:** Every time you read or write a file (`.log`, `.csv`, `.json`).
+- **Key Syntax:**
+  ```python
+  with open(filepath, "r") as data:
+      for line in data:
+          clean = line.strip()
+  ```
+
+### 2. Generators (`yield` vs. `return`)
+- **Mental Model:** Water tap (`yield`) vs. water tank (`return`). `yield` pauses the function and hands back **1 clean alert at a time** instead of loading a 50GB log file into RAM.
+- **When to use:** Parsing massive enterprise log exports, streaming API pages, or feeding LLM pipelines without memory crashes.
+- **Key Syntax:**
+  ```python
+  def stream_valid_alerts(filepath):
+      with open(filepath, "r") as data:
+          for line in data:
+              # ... try/except parsing ...
+              yield (sender, subject, risk_score)
+  ```
+
+### 3. FDE Interview Talking Point (Week 1)
+- *"Never use `.readlines()` on production logs—combine `with open()` and a `yield` generator inside a `try/except (ValueError, IndexError)` block so a 50GB log file uses <15MB of RAM and skips corrupted rows without crashing."*
+
+
+# Week 2: JSON, REST APIs & OAuth 2.0 Revision Notes
+
+## Part 1: Enterprise JSON Parsing (`json_parser.py`)
+
+### 1. What JSON Actually Is
+- **Mental Model:** Just **key-value objects (`{ ... }`)** and **arrays (`[ ... ]`)** nested inside one another—almost identical to Python dictionaries and lists.
+- **Navigating Nested JSON:**
+  - Curly braces `{ ... }` -> unlock by **key name**: `data["messagesBlocked"]` or `msg["sender"]`
+  - Square brackets `[ ... ]` -> **loop over items**: `for msg in data["messagesBlocked"]:`
+
+### 2. `json.load()` vs. `json.loads()`
+- **Mental Model:** `json.load(file)` reads JSON from a **file** on disk; `json.loads(text)` parses a raw JSON **string** (like an API payload).
+- **Key Syntax:**
+  ```python
+  with open(r"C:\Users\panka\FDE\W2\tap_events.json", "r") as file:
+      data = json.load(file)
+  ```
+
+### 3. Defensive Lookups with `.get(key, default)`
+- **Mental Model:** Safety shield against missing fields in messy enterprise API responses—prevents `KeyError` and `NoneType` comparison crashes.
+- **Key Syntax:**
+  ```python
+  score = msg.get("phishScore", 0)  # Returns 0 if "phishScore" is missing
+  ```
+
+
+## Part 2: Live REST APIs & HTTP Errors (`api_client.py`)
+
+### 1. Anatomy of a REST API URL
+- **Mental Model:** Office building (`host`) + specific room (`path`).
+- **Key Syntax:**
+  ```python
+  host = "://github.com"       # Server / Building
+  path = "/users/octocat"       # Endpoint / Room
+  url = "https://" + host + path
+  ```
+
+### 2. Making Safe `GET` Requests (`requests`)
+- **Production Rules:**
+  1. Always pass `timeout=5` so a hung server never freezes your app.
+  2. Always call `response.raise_for_status()` so `4xx`/`5xx` responses trigger `HTTPError` instead of silently returning HTML error pages.
+  3. Extract JSON with `response.json()` (always include parentheses `()`).
+
+### 3. Enterprise HTTP Status Codes (`requests.exceptions.HTTPError`)
+- **`200 OK`:** Request succeeded.
+- **`401 Unauthorized`:** Expired or invalid Bearer / Azure AD token -> refresh token.
+- **`403 Forbidden`:** Valid token, but missing API permissions in Entra ID.
+- **`404 Not Found`:** Wrong URL `path` or missing record ID.
+- **`429 Too Many Requests`:** API rate limit hit -> pause (`time.sleep()`) and retry.
+- **`500 / 503 Server Error`:** Remote vendor server crashed temporarily.
+- **Inspecting the Status Code:**
+  ```python
+  except requests.exceptions.HTTPError as err:
+      status = err.response.status_code
+      print(f"[HTTP ERROR {status}] {err}")
+  ```
+
+## Part 3: OAuth 2.0 Bearer Tokens, HTTP Headers & `.env` Secrets (`secure_api_client.py`)
+
+### 1. Protecting Secrets (`.env` + `python-dotenv` + `.gitignore`)
+- **Rule #1 of Enterprise Security:** Never hardcode API keys, Bearer tokens, or Azure AD Client Secrets inside `.py` files.
+- **3-Part Security Lock:**
+  1. **`.env` (Local Vault):** Stores `KEY=VALUE` pairs on disk (`AZURE_BEARER_TOKEN=...`).
+  2. **`.gitignore`:** Lists `.env` so Git never pushes your secrets to GitHub.
+  3. **`load_dotenv()` + `os.getenv("KEY")`:** Loads `.env` into RAM at runtime without exposing raw strings in code.
+
+### 2. Anatomy of an HTTP Request & `headers`
+- **Mental Model:** Entering a high-security office building:
+  - `url` = Building address & room (`https://httpbin.org`)
+  - `requests.get(...)` = Requesting read-only access
+  - `headers` = Security badge scanned at the turnstile (sent as metadata before the body)
+  - `timeout=5` = Max seconds to wait before walking away (`Timeout` error)
+- **Why `headers = {"Authorization": f"Bearer {token}"}`:**
+  - `"Authorization"` is the global HTTP standard header for credentials.
+  - `"Bearer"` means *"Whoever is carrying this verified OAuth token is authorized to enter."*
+  - **Mandatory Space:** Always put a space between `Bearer` and `{token}` (`f"Bearer {token}"`), otherwise the server cannot parse the token and rejects with `401 Unauthorized`.
+
+### 3. End-to-End Execution Timeline (Start to Finish)
+1. **Disk -> RAM:** `load_dotenv()` reads `.env`; `os.getenv()` stores the secret in `token`.
+2. **Envelope Creation:** `headers` packs `{"Authorization": f"Bearer {token}"}`.
+3. **HTTPS Transmission:** `requests.get(url, headers=headers, timeout=5)` opens an encrypted TLS tunnel and sends the HTTP `GET` packet with your `Authorization` header.
+4. **Server Verification:** Server validates the `Bearer` token and returns `200 OK` + JSON (or `401 Unauthorized` if invalid/missing).
+5. **Status Gatekeeper:** `response.raise_for_status()` immediately raises `HTTPError` on `4xx`/`5xx` responses so bad responses never crash `response.json()`.
+6. **JSON Extraction:** `response.json()` converts the reply into a Python dictionary.
+
+### 4. FDE Interview Talking Point (Week 2)
+- *"When integrating enterprise APIs like Microsoft Graph or Proofpoint TAP, I store OAuth credentials in `.env` (excluded via `.gitignore`), pass `Authorization: Bearer <token>` in HTTP headers, enforce `timeout=5`, and call `response.raise_for_status()` to catch `401` token expirations and `429` rate limits cleanly."*
+
+
+
+------------
+
+# Week 3: Virtual Environments, Dependencies & GitHub Revision Notes
+
+## Part 1: Virtual Environments (`venv`) & `requirements.txt`
+
+### 1. What `venv` Is & Why FDEs Use It
+- **Mental Model:** An isolated Python bubble (`C:\Users\panka\FDE\venv\`) built strictly for one project so installing AI libraries (`openai`, `langchain`, `chromadb`) never breaks your global Windows Python or conflicts with other client projects.
+- **How to Create & Activate on Windows PowerShell:**
+  1. Create once per project: `python -m venv venv`
+  2. Allow local PowerShell scripts once: `Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser`
+  3. Activate every time you open your project: `.\venv\Scripts\Activate.ps1`
+  - *Visual check:* You know it is active when green **`(venv)`** appears at the start of your prompt (`(venv) PS C:\Users\panka\FDE>`).
+
+### 2. Managing Reproducible Dependencies (`requirements.txt`)
+- **Mental Model:** A shopping list of every exact library and version (`requests==2.32.3`, `python-dotenv==1.0.1`) your project needs so another engineer or client server can recreate your environment identically.
+- **Key Commands:**
+  - Install packages inside active `(venv)`: `pip install requests python-dotenv`
+  - Export exact versions to file: `pip freeze > requirements.txt`
+  - Inspect file in PowerShell: `cat requirements.txt`
+  - Recreate environment on any new machine/server: `pip install -r requirements.txt`
+
+### 3. FDE Interview Talking Point (Week 3, Part 1)
+- *"Never install project dependencies globally—always isolate client automation projects inside a `venv` and pin exact versions with `pip freeze > requirements.txt` so deployments across dev, staging, and client servers are 100% reproducible."*
+
+

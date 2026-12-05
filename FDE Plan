@@ -1,0 +1,40 @@
+Search
+
+Help
+
+The Master Resource Directory
+
+. For Block 1: OOP (Days 1 to 3)
+
+Instead of watching a 4-hour YouTube video, use these direct, interactive reading
+guides:
+
+. The Absolute Best Beginner Guide: Read the Renl Python: Object-Oriented
+Programmine (OOP) in Python 3, It uses clear visual mental models to explain Classes,
+Objects, and the yelf keyword
+
+. The Official Blueprint: Bookmark the Python Documentation: Classes Tutorial. It is
+slightly dense, but as a future FDE, reading official docs is a superpower you need to
+practice. Focus specifically on sections 9.3 (A First Look at Classes) and 9.5 (Inheritance).
+
+. For Block 2: Error Handling (Days 4 & 5)
+
+. The Go-To Practical Manual: Read Real Python: Python Exceptions: An Introduction
+This guide will teach you exactly how to structure try except blocks and when to use ebe
+and finally
+
+. The Official Reference: Check out Python Documentation: Errors and Exceptions, Pay
+close attention to section 8.5 (User-defined Exceptions) to see exactly how to write your
+own error rules.
+I
+. For Block 3: Advanced Logs & Streaming (Days 6 & 7)
+
+. For Generators & Yield: Read Real Python: How to Use Generators and yield in Python.
+This is crucial for learning how to stream massive 50GB log files without blowing up your
+computer's RAM.
+
+. For Custom Context Managers: Read Real Python: Context Managers and the with
+Statement, Focus heavily on the section showing how to use_enter_and_esit
+
+. For the Logging Module: Read Real Python: Logging in Python, This will teach you how
+to replace print() with production-ready loging infol) and lossice.ctorl).

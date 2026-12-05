@@ -1,0 +1,21 @@
+{
+  "messagesBlocked": [
+    {
+      "GUID": "msg-98412",
+      "sender": "ceo-urgent@paypa1-security.com",
+      "subject": "Wire Transfer Approval Needed",
+      "phishScore": 95
+    },
+    {
+      "GUID": "msg-98414",
+      "sender": "invoice-dept@vendor-billing.net",
+      "subject": "Overdue Invoice #8841",
+      "phishScore": 88
+    },
+    {
+      "GUID": "msg-98419",
+      "sender": "newsletter@github.com",
+      "subject": "Weekly Digest"
+    }
+  ]
+}
