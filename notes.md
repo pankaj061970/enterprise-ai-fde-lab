@@ -195,4 +195,41 @@
 ### 3. FDE Interview Talking Point (Week 3, Part 1)
 - *"Never install project dependencies globally—always isolate client automation projects inside a `venv` and pin exact versions with `pip freeze > requirements.txt` so deployments across dev, staging, and client servers are 100% reproducible."*
 
+## Part 2: Git, `.gitignore` & GitHub Portfolio Workflow
 
+### 1. The 3-Zone Mental Model of Git (Why Commands Work the Way They Do)
+Every Git repository on your laptop has **3 distinct zones** that code passes through before reaching GitHub:
+1. **Working Directory (`C:\Users\panka\FDE\`):** Your live folder in VS Code where you edit `.py` files.
+2. **Staging Area (`git add .`):** A "shipping box" where you pack only the clean files you want to include in your next snapshot.
+3. **Local Repository (`git commit -m "..."`):** Your permanent local history vault (`.git/` folder) saving that exact snapshot on your laptop.
+4. **Remote Repository (`git push`):** Your cloud backup & public portfolio on GitHub (`https://github.com`).
+
+### 2. Security Gatekeeper (`.gitignore`)
+- **Purpose:** Tells Git which files and folders must **never** be packed into the staging box (`git add .`), even if they sit inside your project directory.
+- **Mandatory 4-Line Python `.gitignore`:**
+  ```gitignore
+  venv/          # Excludes 10,000+ installed library files (recreated via requirements.txt)
+  .env           # Excludes API keys, Bearer tokens, and Azure AD Client Secrets
+  __pycache__/   # Excludes temporary compiled bytecode folders
+  *.pyc          # Excludes individual compiled Python cache files
+  ```
+- **Golden Rule:** Always create `.gitignore` **before** your very first `git add .`—once a secret `.env` file is committed to Git history, simply deleting it later does not erase it from past commits.
+
+### 3. Essential Git Commands (First-Time Setup vs. Daily Workflow)
+
+#### A. One-Time Setup on a New Laptop
+- `winget install --id Git.Git -e --source winget` -> Install Git + Git Bash on Windows.
+- `git config --global user.name "Pankaj Mali"` -> Attach your name to every commit.
+- `git config --global user.email "your-github-email@example.com"` -> Link commits to your GitHub profile graph.
+- `git init` -> Initialize a hidden `.git` history database in your project root.
+- `git branch -M main` -> Rename default branch to `main`.
+- `git remote add origin <repo-url>` -> Connect your local repo to your remote GitHub URL.
+
+#### B. Daily Workflow (Every Time You Finish a Coding Brick)
+1. `git status` -> Check which files were modified or created (and verify `.env` / `venv/` are hidden).
+2. `git add .` -> Move all clean changes into the Staging Area.
+3. `git commit -m "feat: clear description of what you built"` -> Save a permanent snapshot locally.
+4. `git push` -> Upload your new commits to GitHub (use `git push -u origin main` only on the very first push).
+
+### 4. FDE Interview Talking Point (Week 3, Part 2)
+- *"Before pushing any enterprise automation or AI integration to GitHub, I configure `.gitignore` to strictly exclude `.env` credentials and `venv/` binaries, pin dependencies in `requirements.txt`, and use atomic, descriptive commits (`feat:`, `fix:`) so client deployments are auditable, secure, and reproducible."*
