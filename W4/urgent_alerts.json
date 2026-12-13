@@ -1,0 +1,12 @@
+[
+  {
+    "id": 102,
+    "severity": "high",
+    "msg": "Multiple failed login attempts detected"
+  },
+  {
+    "id": 107,
+    "severity": "high",
+    "msg": "Service unavailable"
+  }
+]
