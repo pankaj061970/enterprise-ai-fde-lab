@@ -233,3 +233,27 @@ Every Git repository on your laptop has **3 distinct zones** that code passes th
 
 ### 4. FDE Interview Talking Point (Week 3, Part 2)
 - *"Before pushing any enterprise automation or AI integration to GitHub, I configure `.gitignore` to strictly exclude `.env` credentials and `venv/` binaries, pin dependencies in `requirements.txt`, and use atomic, descriptive commits (`feat:`, `fix:`) so client deployments are auditable, secure, and reproducible."*
+
+
+### API Triage Pipeline Basics (Python)
+* **`response.raise_for_status()`**: Checks the HTTP status code of an API response and automatically raises an `HTTPError` if it failed (4xx or 5xx).
+* **`response.json()`**: Parses incoming raw JSON text into a native Python `dict` or `list` so it can be indexed or looped through.
+* **`for item in raw_events[:5]:`**: Uses list slicing (`[:5]`) to grab only the first 5 elements (indices 0–4) as a safe preview batch before processing the full dataset.
+
+
+### 5. Environment Security & Dependency Management (Week 3, Part 3)
+* **`.env` & `os.getenv()`**: Store sensitive secrets (like `AZURE_BEARER_TOKEN` or API keys) in a local `.env` file loaded via `python-dotenv`, never hardcoded in scripts.
+* **`.gitignore`**: Always add `.env` and `venv/` before running `git add .` to prevent credential leaks and bloated repository commits.
+* **`requirements.txt`**: Run `pip freeze > requirements.txt` to lock exact package versions so clients or teammates can recreate the environment with `pip install -r requirements.txt`.
+
+### 6. Enterprise API Authentication & Parsing (Week 4, Part 1)
+* **Bearer Token Headers**: Pass authentication tokens in HTTP headers (`headers = {"Authorization": f"Bearer {token}"}`) when calling Microsoft Graph, Proofpoint, or Azure App Service endpoints.
+* **Client Credentials Flow (OAuth 2.0)**: Machine-to-machine authentication where a Python script exchanges a `client_id` and `client_secret` for a short-lived JWT access token without user interaction.
+* **Safe Dictionary Extraction**: Use `item.get("key", "default")` instead of `item["key"]` inside loops so missing API fields do not crash automated pipelines with a `KeyError`.
+
+### 7. Asynchronous Concurrency with `asyncio` (Week 4, Part 2)
+* **Why `asyncio` for FDEs**: Standard `requests` blocks execution while waiting for one API call to finish; `asyncio` + `httpx.AsyncClient()` lets a single script fetch or triage dozens of slow enterprise API endpoints concurrently.
+* **Core Keywords**:
+  * `async def` -> Defines a non-blocking coroutine function.
+  * `await` -> Pauses the current task until the network I/O completes, freeing Python to run other queued tasks.
+  * `asyncio.gather()` -> Runs multiple coroutines in parallel and collects all results together.
