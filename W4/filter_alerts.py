@@ -1,5 +1,12 @@
 import json
 
+def get_urgent_alerts(events):
+    urgent = []
+    for event in events:
+        if event.get("severity") in ["high", "critical"]:
+            urgent.append(event)
+    return urgent
+
 raw_events = [
                 { "id": 101, "severity": "low", "msg": "User logged in"},
                 { "id": 102, "severity": "high", "msg": "Multiple failed login attempts detected"},
@@ -12,13 +19,8 @@ raw_events = [
                 { "id": 109, "severity": "low", "msg": "Scheduled backup completed"},
                 { "id": 110, "severity": "medium", "msg": "High memory usage detected"}
               ]
-
-urgent_alerts =[]
-for event in raw_events:
-    if event.get("severity")== "high":
-        urgent_alerts.append(event)
-
+urgent_alerts = get_urgent_alerts(raw_events)
 with open("w4/urgent_alerts.json","w") as file:
-    json.dump(urgent_alerts, file, indent=2)
-
+    json.dump(urgent_alerts, file, indent=4)
 print(f"Saved {len(urgent_alerts)} urgent alerts to 'w4/urgent_alerts.json'")
+
