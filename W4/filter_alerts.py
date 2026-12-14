@@ -4,6 +4,7 @@ def get_urgent_alerts(events):
     urgent = []
     for event in events:
         if event.get("severity") in ["high", "critical"]:
+            event["status"]="open"
             urgent.append(event)
     return urgent
 
