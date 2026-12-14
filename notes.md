@@ -257,3 +257,16 @@ Every Git repository on your laptop has **3 distinct zones** that code passes th
   * `async def` -> Defines a non-blocking coroutine function.
   * `await` -> Pauses the current task until the network I/O completes, freeing Python to run other queued tasks.
   * `asyncio.gather()` -> Runs multiple coroutines in parallel and collects all results together.
+
+8. Triage Filtering, Data Enrichment & JSON Export (Week 4, Part 3)
+
+• Membership Filtering (in): Use if item.get("severity") in ["high", "critical"]: instead of multiple or conditions to cleanly match multiple priority levels in a single check.
+• Dictionary Enrichment: Add new context fields directly to matching dictionaries inside a loop (e.g., item["status"] = "open") before appending them to your output list.
+• Reusable Pipeline Functions: Wrap filtering logic inside a dedicated function (def get_urgent_alerts(events):) that returns a clean list, keeping business logic separate from raw input data and file I/O.
+• Safe File Export (with open + json.dump):
+	• with open("W4/urgent_alerts.json", "w") as file: opens or creates the target file in write mode ("w") and automatically closes it when finished.
+	• json.dump(urgent_alerts, file, indent=4) converts the Python list of dictionaries into formatted, human-readable JSON text on disk.
+
+9. FDE Interview Talking Point (Week 4)
+
+• "When building automated alert or log triage pipelines, I decouple ingestion from filtering by encapsulating severity checks and metadata enrichment inside pure Python functions, then serialize structured JSON outputs with context managers (with open) so downstream dashboards or ticketing systems receive clean, reliable payloads."
