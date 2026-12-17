@@ -274,4 +274,15 @@ Every Git repository on your laptop has **3 distinct zones** that code passes th
 When building automated alert or log triage pipelines, I decouple ingestion from filtering by encapsulating severity checks and metadata enrichment inside pure Python functions, then serialize structured JSON outputs with context managers (with open) so downstream dashboards or ticketing systems receive clean, reliable payloads.
 
 
+## Week 4: Phase 1 Capstone Mini-Project (`W4/mini_triage.py`)
+
+### 1. End-to-End Pipeline Architecture
+1. **Fetch (`requests.get` + `.json()`):** Pull live JSON issue events from GitHub's REST API (`timeout=5`).
+2. **Triage Loop (`for item in data[:5]:`):** Safely unpack nested fields (`item.get("user", {}).get("login", "unknown")`) and classify into `CRITICAL` (`comments > 0`) vs. `LOW`.
+3. **Report Export (`json.dump`):** Write the cleaned list of dictionaries to `W4/triage_report.json` with `indent=2` using a `with open(..., "w", encoding="utf-8")` context manager.
+
+### 2. FDE Interview Talking Point (Phase 1 Summary)
+- *"I built an automated Python triage pipeline (`W4/mini_triage.py`) that ingests live REST API JSON payloads, defensively parses nested user and activity fields, classifies high-priority events, and exports formatted JSON reports inside an isolated `venv` repository."*
+
+
 
