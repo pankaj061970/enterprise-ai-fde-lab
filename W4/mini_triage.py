@@ -1,7 +1,6 @@
 import requests
 import json
 
-
 host = "api." + "github.com"
 path = "/repos/octocat/Spoon-knife/issues"
 url = "https://" + host + path
@@ -19,3 +18,5 @@ with open("W4/triage_report.json", "w", encoding="utf-8") as f:
     json.dump(report, f, indent=2)
 
 print("[SAVED] W4/triage_report.json created successfully!")
+
+

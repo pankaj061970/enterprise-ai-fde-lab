@@ -1,32 +1,32 @@
 [
   {
-    "id": 42796,
+    "id": 42831,
     "status": "CRITICAL",
-    "user": "sadara101",
-    "title": "Update README for internship practice"
+    "user": "EvaChaudhari",
+    "title": "demo"
   },
   {
-    "id": 42795,
+    "id": 42830,
     "status": "LOW",
-    "user": "AdnanAdil05",
-    "title": "Add my first contribution"
+    "user": "ThanhChungPtit",
+    "title": "Them loi moi vao README"
   },
   {
-    "id": 42793,
-    "status": "CRITICAL",
-    "user": "YASSER-29",
-    "title": "Explain the fork and pull request workflow"
-  },
-  {
-    "id": 42791,
+    "id": 42829,
     "status": "LOW",
-    "user": "Vansh-ui477",
-    "title": "Update index.html"
+    "user": "yukinojjj",
+    "title": "Add a practice note to README"
   },
   {
-    "id": 42790,
+    "id": 42828,
     "status": "LOW",
-    "user": "johntan2005",
-    "title": "Update index.html and styles.css"
+    "user": "atharvah206",
+    "title": "docs: add gsoc contribution practice file"
+  },
+  {
+    "id": 42827,
+    "status": "LOW",
+    "user": "fancywormfood",
+    "title": "hello and welcome"
   }
 ]
