@@ -37,19 +37,20 @@ payload ={
     },
 }
 
-response = requests.post(url, json=payload, timeout=80)
-#if not response.ok:
-#  print("STATUS:", response.status_code)
-#  print("ERROR BODY:", response.text)
-#  raise SystemExit(1)
+response = requests.post(url, json=payload, timeout=100)
+if not response.ok:
+   print("STATUS:", response.status_code)
+   print("ERROR BODY:", response.text)
+   raise SystemExit(1)
 
 response.raise_for_status()
 
 raw_json = response.json()["candidates"][0]["content"]["parts"][0]["text"]
+print("Raw JSON:", raw_json)
 triage = json.loads(raw_json)
 
 
 print("Verdict:", triage["verdict"])
 print("MITRE ATT&CK Technique:", triage["mitre_technique"])
-print("SOAR ACTION:",triage["action"])
+print("SOAR ACTION:",triage["confidence"])
 
