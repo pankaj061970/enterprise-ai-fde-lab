@@ -285,4 +285,27 @@ When building automated alert or log triage pipelines, I decouple ingestion from
 - *"I built an automated Python triage pipeline (`W4/mini_triage.py`) that ingests live REST API JSON payloads, defensively parses nested user and activity fields, classifies high-priority events, and exports formatted JSON reports inside an isolated `venv` repository."*
 
 
+Week 5: LLM APIs, System Prompts & Automated Evals
 
+
+1. The 6-Step LLM API Pipeline (W5/llm_client.py)
+
+1. Load Secret Key (load_dotenv(override=True)): Reads LLM_API_KEY from .env so API keys never leak into GitHub. override=True forces Python to reload updated .env values even inside an open terminal.
+2. Build Endpoint URL: Points to https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=....
+3. Pack Request payload (3 Slots):
+	• systemInstruction: Permanent SOC role & output contract ("Classify strictly as MALICIOUS, SUSPICIOUS, or CLEAN. Return valid JSON only.").
+	• contents: The dynamic email telemetry/alert to analyze right now.
+	• generationConfig: temperature: 0 (deterministic, zero random guessing) + responseMimeType: "application/json" (forces structured JSON output).
+4. Send HTTP POST (requests.post): Sends the JSON parcel over HTTPS with timeout=80 and checks if not response.ok: to print exact API error details (400 bad field name, 429 daily free-tier quota per model, 503 temporary server load).
+5. Unpack Nested Reply: Extracts the text string via response.json()["candidates"][0]["content"]["parts"][0]["text"].
+6. Parse JSON (json.loads): Converts the raw JSON string into a Python dictionary (triage["verdict"], triage["mitre_technique"], triage["action"]) to drive automated SOAR actions.
+
+2. Prompt Engineering & Security Guardrails
+
+• Role + Output Contract: Locking systemInstruction + responseMimeType: "application/json" prevents chatty prose that would crash downstream parsers.
+• Few-Shot Telemetry Examples: Showing labeled examples (T1566.002 phishing link vs. CLEAN invoice) teaches the model to classify unseen alerts accurately (e.g., mapping .iso attachments to T1566.001).
+
+3. Automated Prompt Evals (W5/eval_runner.py)
+
+• Why Evals Matter: Changing a single word in a system prompt can break JSON formatting or misclassify threats.
+• How It Works: Loops over a labeled golden dataset (alert + expected verdict), calls the LLM for each test case, and scores ai_verdict == test["expected"] to measure Accuracy % before deploying prompt updates.
