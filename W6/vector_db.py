@@ -10,7 +10,6 @@ host = "generativelanguage." + "googleapis.com"
 path = "/v1beta/models/gemini-embedding-001:embedContent"
 url = f"https://{host}{path}?key={api_key}"
 
-
 # Helper 1: Convert any text into its 3,072-number embedding vector
 def get_embedding(text):
     payload = {"content": {"parts": [{"text": text}]}}
@@ -31,10 +30,8 @@ kb_articles = [
 
 print("Indexing KB articles into Vectors Store...")
 for kb in kb_articles:
+    #print(get_embedding(kb["text"]))
     kb["vector"] = get_embedding(kb["text"])
- 
-
-
 
 #3. Search using a plain-English customer question no exact key word like !SPF
 user_question = "Why did the customer's incoming message get held for failing sender verification?"
